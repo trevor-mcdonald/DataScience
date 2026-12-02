@@ -338,12 +338,15 @@ of fluid, for different experimental settings (e.g. different dimensions
 ##       design your visual to handle the multiple simulations,
 ##       each identified by different values of idx
 df_psaap %>%
-  ggplot(aes(T_norm, x, group = idx)) +
+  ggplot(aes(x, T_norm, group = idx)) +
   geom_line() +
   geom_point()
 ```
 
-![](c11-psaap-assignment_files/figure-gfm/q2-task-1.png)<!-- -->
+![](c11-psaap-assignment_files/figure-gfm/q2-task-1.png)<!-- --> \##
+Fixes - I had gotten my axis switched up and had visualized x against
+T_norm instead of T_norm against x. I switched the axis to accurately
+reflect what the question is asking.
 
 ## Modeling
 
@@ -517,28 +520,38 @@ summary(fit_q4)
   - The columns excluded are idx, avg_q, avg_T, and rms_T. These are
     excluded because idx is a metadata variable with no physical meaning
     and the rest are output variables.
-
 - Which inputs are *statistically significant*, according to the model?
-  - According to the model, all the inputs are statistically significant
-    because it uses all of them.
-
+  - According to the model, the inputs that are statistically
+    significant are: x, L, W, U_0, C_fp, d_p, and I_0. The cutoff I’m
+    using for this is .05, which means there’s a 5% chance each of these
+    inputs aren’t actually statistically significant.
 - What is the regression coefficient for `x`? What about the regression
   coefficient for `T_f`?
   - The regression coefficient for x is 1.018. The regression
     coefficient for T_f is -.0003791
-
 - What is the standard deviation of `x` in `df_psaap`? What about the
   standard deviation of `T_f`?
   - The standard deviation of `x` is 0.2805121. The standard deviation
     of `T_f` is 38.94204
-
 - How do these standard deviations relate to the regression coefficients
   for `x` and `T_f`?
   - Standard deviations are used to find the standard error. A standard
     error is how far off a given point is from the linear regression
     that is defined in terms of the regression coefficient.
+- Note that literally *all* of the inputs above have *some* effect on
+  the output `T_norm`; so they are all “significant” in that sense. What
+  does this tell us about the limitations of statistical significance
+  for interpreting regression coefficients?
+  - The limitations of statistical significance is that we’re always
+    leaving out some information if we include a cutoff. This is because
+    the variables we’re leaving out don’t have zero effect, they all
+    have some effect, just some more than others.
 
-- ## Note that literally *all* of the inputs above have *some* effect on the output `T_norm`; so they are all “significant” in that sense. What does this tell us about the limitations of statistical significance for interpreting regression coefficients?
+**Fixes** - I had incorrectly said that all inputs are statistically
+significant. I’ve changed my answer to say what inputs are statistically
+significant based on an alpha value of .05. This is explained in my
+answer. - I didn’t answer the last question originally. I’ve added my
+response now!
 
 ## Contrasting CI and PI
 
@@ -696,9 +709,13 @@ bind_rows(
   - The model that takes into account all the variables.
 - How many predictors does the `fit_simple` model need in order to make
   a prediction? What about your model `fit_q4`?
-  - fit_simple uses no predictors. It only takes the spatial data and
+  - fit_simple uses x as it only predictor. X is only spatial data and
     relies on no other input data. The model fit_q4 relies on all of the
     predictors in the dataset.
+
+**Fixes** - Since `x` is spatial data, I mistook it for not being a
+predictor. I’ve updated my answer to reflect that although it is spatial
+data, it is still a predictor.
 
 Based on these results, you might be tempted to always throw every
 reasonable variable into the model. For some cases, that might be the
@@ -810,11 +827,11 @@ df_intervals %>%
     ##    <dbl> <dbl>
     ## 1 0.0667     0
 
-**Recommendation**:
+**Observations**:
 
 - How much do you trust your model? Why?
   - I feel like I trust it. The validation data predictions covered ~93%
-    of values instead of teh expected 80% in the range. Something might
+    of values instead of the expected 80% in the range. Something might
     be going on there.
 - What kind of interval—confidence or prediction—would you use for this
   task, and why?
@@ -835,6 +852,12 @@ df_intervals %>%
 - Are there any other recommendations you would provide?
   - Run an actual simulation to confirm instead of relying just on this
     data.
+  - Another easy way to improve it would be to include inputs like I_0,
+    d_p, and C_fp. These are other inputs that we found to be
+    statistically significant.
+  - At higher values, the misses seem to be on average lower than the
+    linear line. One suggestion would be to try and fit a non-linear
+    model instead.
 
 *Bonus*: One way you could take this analysis further is to recommend
 which other variables the design team should tightly control. You could
